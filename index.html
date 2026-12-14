@@ -3,290 +3,645 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>История обо мне — конструктор презентации</title>
+<title>RE_YOU/ME — твоя персональная история</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  /* ===== ПЕРЕМЕННЫЕ ТЕМ ===== */
   :root {
-    --bg: #0f0f14;
-    --card: #1a1a24;
-    --card-2: #23232f;
-    --accent: #6c5ce7;
-    --accent-2: #a29bfe;
-    --text: #f0f0f5;
-    --muted: #8a8a99;
-    --success: #00b894;
-    --radius: 16px;
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-hover: #F0F0F5;
+    --text-main: #0A0A0A;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    
+    --grad-pink: linear-gradient(135deg, #FF2E63 0%, #FF8A00 100%);
+    --grad-blue: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    --grad-purple: linear-gradient(135deg, #A855F7 0%, #EC4899 100%);
+    
+    --shadow-sm: 0 2px 10px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 40px -10px rgba(0,0,0,0.1);
+    --glass: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.5);
   }
+
+  [data-theme="dark"] {
+    --bg: #0A0A0A;
+    --surface: #1A1A1A;
+    --surface-hover: #252525;
+    --text-main: #F9FAFB;
+    --text-muted: #9CA3AF;
+    --border: #2A2A2A;
+    
+    --shadow-sm: 0 2px 10px rgba(0,0,0,0.3);
+    --shadow-lg: 0 20px 40px -10px rgba(0,0,0,0.6);
+    --glass: rgba(26, 26, 26, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg); color: var(--text);
-    min-height: 100vh; display: flex; justify-content: center;
-    padding: 0; overflow-x: hidden;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg); color: var(--text-main);
+    min-height: 100vh; transition: background 0.3s, color 0.3s;
+    display: flex; flex-direction: column;
   }
-  .app { width: 100%; max-width: 480px; min-height: 100vh; display: flex; flex-direction: column; }
 
-  /* Хедер с прогрессом */
-  .header { padding: 20px 20px 10px; position: sticky; top: 0; background: var(--bg); z-index: 10; }
-  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; margin-bottom: 14px; }
-  .logo span { color: var(--accent-2); }
-  .progress-wrap { height: 6px; background: var(--card); border-radius: 99px; overflow: hidden; }
-  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; border-radius: 99px; }
-  .step-label { font-size: 12px; color: var(--muted); margin-top: 8px; }
-
-  /* Контент */
-  .content { flex: 1; padding: 10px 20px 120px; }
-  .screen { display: none; animation: fadeIn .3s ease; }
-  .screen.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-  h2 { font-size: 22px; line-height: 1.3; margin-bottom: 6px; letter-spacing: -0.4px; }
-  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
-
-  /* Карточки выбора */
-  .option-grid { display: flex; flex-direction: column; gap: 12px; }
-  .option {
-    background: var(--card); border: 2px solid transparent; border-radius: var(--radius);
-    padding: 18px; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 14px;
+  /* ===== ХЕДЕР ===== */
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg); backdrop-filter: blur(10px);
+    transition: background 0.3s;
+    display: flex; justify-content: center;
   }
-  .option:active { transform: scale(0.98); }
-  .option.selected { border-color: var(--accent); background: var(--card-2); }
-  .option .icon { font-size: 28px; flex-shrink: 0; }
-  .option .opt-title { font-weight: 600; font-size: 15px; }
-  .option .opt-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-  /* Поля ввода */
-  .field { margin-bottom: 18px; }
-  .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-  .field .hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-style: italic; }
-  input[type="text"], textarea {
-    width: 100%; background: var(--card); border: 1.5px solid #2e2e3e;
-    border-radius: 12px; padding: 14px; color: var(--text); font-size: 15px;
-    font-family: inherit; resize: vertical; transition: border-color .2s;
-  }
-  textarea { min-height: 90px; }
-  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-  /* Загрузка файлов */
-  .dropzone {
-    border: 2px dashed #34344a; border-radius: var(--radius); padding: 28px 16px;
-    text-align: center; color: var(--muted); cursor: pointer; transition: all .2s;
-  }
-  .dropzone:active, .dropzone.drag { border-color: var(--accent); background: var(--card); }
-  .dropzone .dz-icon { font-size: 32px; margin-bottom: 8px; }
-  .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .file-item {
-    background: var(--card); border-radius: 10px; padding: 10px 14px; font-size: 13px;
+  
+  .header-inner {
     display: flex; justify-content: space-between; align-items: center;
+    width: 100%; max-width: 1200px; padding: 20px 24px;
   }
-  .file-item button { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  
+  .logo {
+    font-size: 24px; font-weight: 900; letter-spacing: -1px; line-height: 1;
+    cursor: default; text-transform: uppercase;
+  }
+  .logo span { color: #FF2E63; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .theme-toggle {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-main); width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 20px; transition: all 0.2s; box-shadow: var(--shadow-sm);
+  }
+  .theme-toggle:active { transform: scale(0.9); }
+
+  /* ===== ОСНОВНОЙ МАКЕТ ===== */
+  .layout {
+    display: flex; flex-direction: column; flex: 1;
+    max-width: 1200px; margin: 0 auto; width: 100%; padding: 0 24px 100px;
+  }
+
+  .preview-panel { display: none; }
+
+  @media (min-width: 900px) {
+    .layout {
+      flex-direction: row; gap: 60px; padding-top: 10px; padding-bottom: 40px;
+      align-items: flex-start;
+    }
+    .form-panel { flex: 1; max-width: 500px; }
+    
+    .preview-panel { 
+      display: flex; flex-direction: column; flex: 1; 
+      position: sticky; top: 100px;
+      align-items: center; justify-content: center;
+      min-height: 600px;
+    }
+    
+    .mobile-footer { display: none !important; }
+    .desktop-nav { display: flex !important; margin-top: 30px; }
+  }
+
+  /* ===== ЭКРАНЫ ===== */
+  .screen { display: none; animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .screen.active { display: block; }
+  
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 12px; }
+  .subtitle { color: var(--text-muted); font-size: 16px; margin-bottom: 30px; line-height: 1.5; font-weight: 500; }
+
+  /* ===== КАРТОЧКИ ВЫБОРА ===== */
+  .option-grid { display: flex; flex-direction: column; gap: 16px; }
+  .option {
+    background: var(--surface); border: 2px solid transparent; border-radius: 24px;
+    padding: 20px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+  }
+  .option:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .option.selected { border-color: #FF2E63; background: var(--surface); }
+  .option.selected::before {
+    content: ''; position: absolute; inset: 0; 
+    background: var(--grad-pink); opacity: 0.05; pointer-events: none;
+  }
+  .option .icon { 
+    font-size: 24px; flex-shrink: 0; background: var(--surface-hover); 
+    width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; 
+    border-radius: 16px; 
+  }
+  .option.selected .icon { background: var(--grad-pink); color: white; }
+  .option .opt-title { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+  .option .opt-desc { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+
+  /* ===== ПОЛЯ ВВОДА ===== */
+  .field { margin-bottom: 24px; }
+  .field label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .field .hint { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-weight: 500; }
+  
+  input[type="text"], textarea {
+    width: 100%; background: var(--surface); border: 2px solid var(--border);
+    border-radius: 20px; padding: 18px 20px; color: var(--text-main); font-size: 16px;
+    font-family: inherit; font-weight: 500; transition: all 0.2s; box-shadow: var(--shadow-sm);
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, textarea:focus { 
+    outline: none; border-color: #FF2E63; 
+    box-shadow: 0 0 0 4px rgba(255, 46, 99, 0.1); 
+  }
+  input::placeholder, textarea::placeholder { color: #9CA3AF; }
+
+  /* ===== ДРОПЗОНА ===== */
+  .dropzone {
+    background: var(--surface); border: 2px dashed var(--border); border-radius: 24px; padding: 40px 20px;
+    text-align: center; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+  .dropzone:hover, .dropzone.drag { border-color: #4F46E5; background: var(--surface-hover); }
+  .dropzone .dz-icon { font-size: 32px; margin-bottom: 12px; color: #4F46E5; }
+  
+  .file-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .file-item {
+    background: var(--surface); border-radius: 16px; padding: 14px 20px; font-size: 14px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .file-item button { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; transition: color 0.2s; }
+  .file-item button:hover { color: #FF2E63; }
+
+  /* ===== ЧИПСЫ ===== */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip {
-    background: var(--card); border: 1.5px solid #2e2e3e; border-radius: 99px;
-    padding: 8px 16px; font-size: 13px; cursor: pointer; transition: all .2s; color: var(--text);
+    background: var(--surface); border: 2px solid var(--border); border-radius: 99px;
+    padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text-main);
+    box-shadow: var(--shadow-sm);
   }
-  .chip.selected { background: var(--accent); border-color: var(--accent); }
+  .chip:hover { border-color: var(--text-muted); }
+  
+  .chip.selected { background: var(--text-main); border-color: var(--text-main); color: var(--bg); }
+  #moodChips .chip.selected[data-mood="drive"] { background: var(--grad-pink); border-color: transparent; color: white; }
+  #moodChips .chip.selected[data-mood="calm"] { background: var(--grad-blue); border-color: transparent; color: white; }
+  #moodChips .chip.selected[data-mood="inspire"] { background: var(--grad-purple); border-color: transparent; color: white; }
+  #voiceChips .chip.selected { background: var(--grad-blue); border-color: transparent; color: white; }
+  #genderChips .chip.selected { background: var(--grad-pink); border-color: transparent; color: white; }
 
-  /* Кнопка внизу */
-  .footer {
-    position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 70%, transparent); z-index: 10;
-    display: flex; gap: 12px; max-width: 480px; margin: 0 auto;
-  }
+  /* ===== КНОПКИ ===== */
   .btn {
-    flex: 1; padding: 16px; border: none; border-radius: 14px; font-size: 16px;
-    font-weight: 700; cursor: pointer; transition: all .2s; font-family: inherit;
+    flex: 1; padding: 20px; border: none; border-radius: 99px; font-size: 18px;
+    font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
   }
-  .btn-primary { background: linear-gradient(135deg, var(--accent), #8b7cf0); color: #fff; }
-  .btn-primary:active { transform: scale(0.97); }
-  .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-  .btn-ghost { flex: 0 0 56px; background: var(--card); color: var(--text); font-size: 20px; }
-  .btn-ghost.hidden { display: none; }
+  .btn-primary { 
+    background: var(--grad-pink); color: white; 
+    box-shadow: 0 10px 20px -5px rgba(255, 46, 99, 0.4); 
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 25px -5px rgba(255, 46, 99, 0.5); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { background: var(--border); color: var(--text-muted); box-shadow: none; cursor: not-allowed; transform: none; }
+  
+  .btn-ghost { 
+    flex: 0 0 64px; background: var(--surface); color: var(--text-main); 
+    border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .btn-ghost:hover { background: var(--surface-hover); }
+  .btn-ghost.hidden { display: none !important; }
 
-  /* Экран результата */
-  .result-preview {
-    aspect-ratio: 9/16; max-height: 60vh; margin: 0 auto 20px; border-radius: var(--radius);
-    background: linear-gradient(160deg, #2a2a3d, #1a1a24); position: relative;
-    overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 20px; border: 1px solid #2e2e3e;
+  /* Навигация */
+  .desktop-nav { display: none; gap: 12px; align-items: center; position: relative; }
+  .mobile-footer {
+    position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+    background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--glass-border); z-index: 50;
+    display: flex; gap: 12px; justify-content: center; align-items: center;
   }
-  .result-preview::before {
+  .mobile-footer .btn { max-width: 400px; }
+  .mobile-footer .btn-ghost { max-width: 64px; }
+
+  /* Меню выбора соцсети */
+  .share-menu {
+    position: absolute; bottom: calc(100% + 12px); left: 0; right: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 10px; box-shadow: var(--shadow-lg);
+    display: none; flex-direction: column; gap: 6px; z-index: 60;
+  }
+  .share-menu.open { display: flex; }
+  .mobile-footer .share-menu {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 48px); max-width: 400px;
+  }
+  .share-option {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    border-radius: 16px; cursor: pointer; font-weight: 600; font-size: 15px;
+    transition: background 0.2s; color: var(--text-main);
+  }
+  .share-option:hover { background: var(--surface-hover); }
+  .share-option .so-icon { font-size: 20px; }
+
+  /* ===== ДЕСКТОПНОЕ / МОБИЛЬНОЕ ПРЕВЬЮ ===== */
+  .preview-card {
+    width: 320px; aspect-ratio: 9/16; border-radius: 40px;
+    background: var(--surface); border: 8px solid var(--text-main);
+    box-shadow: var(--shadow-lg); position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  
+  .preview-card img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9;
+    z-index: 1;
+    transition: filter 0.8s ease, opacity 0.8s ease;
+  }
+
+  .preview-card.blurred img {
+    filter: blur(20px) grayscale(100%);
+    opacity: 0.45;
+  }
+
+  /* Оверлей ИИ-генерации */
+  .blur-overlay {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none; transition: opacity 0.5s ease; padding: 20px;
+  }
+  
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(10, 10, 10, 0.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 12px 20px; border-radius: 99px; color: #fff; font-weight: 600; font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    text-align: center; max-width: 90%; line-height: 1.3;
+  }
+
+  .ai-spinner {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: var(--grad-pink); color: white; font-size: 14px;
+    animation: aiPulse 1.8s ease-in-out infinite;
+    box-shadow: 0 0 12px rgba(255, 46, 99, 0.7);
+  }
+
+  @keyframes aiPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 8px rgba(255,46,99,0.5); }
+    50% { transform: scale(1.15) rotate(90deg); box-shadow: 0 0 20px rgba(255,138,0,0.9); }
+  }
+  
+  .preview-card:not(.blurred) .blur-overlay {
+    opacity: 0; pointer-events: none;
+  }
+
+  .preview-card::after {
     content: ''; position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 30%, rgba(108,92,231,.25), transparent 60%);
+    background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.3) 45%, transparent 75%);
+    z-index: 2; pointer-events: none;
   }
-  .result-preview .rp-name { font-size: 24px; font-weight: 800; position: relative; z-index: 1; }
-  .result-preview .rp-role { font-size: 14px; color: var(--accent-2); margin-top: 4px; position: relative; z-index: 1; }
-  .result-preview .rp-play {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-    width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.15);
-    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
-    font-size: 24px; z-index: 1; border: 2px solid rgba(255,255,255,.3);
+  
+  /* Плавающие элементы (Pills) — разнесены по углам */
+  .floating-pill {
+    position: absolute; z-index: 3; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 13px; color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 6px;
+    animation: float 4s ease-in-out infinite;
+    transition: opacity 0.3s ease;
   }
-  .badge { display: inline-block; font-size: 11px; background: rgba(0,184,148,.15); color: var(--success);
-    padding: 4px 10px; border-radius: 99px; margin-bottom: 12px; font-weight: 600; }
+  .preview-card.blurred .floating-pill { opacity: 0.15; }
+  
+  .pill-1 { top: 6%; left: 6%; background: rgba(255, 46, 99, 0.85); animation-delay: 0s; }
+  .pill-2 { top: 6%; right: 6%; background: rgba(79, 70, 229, 0.85); animation-delay: 1s; }
+  .pill-3 { bottom: 24%; right: 6%; background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255,255,255,0.2); animation-delay: 2s; }
 
-  .action-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-  .action-item {
-    background: var(--card); border-radius: 12px; padding: 16px; display: flex;
-    justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600;
-    cursor: pointer; border: 1px solid #2e2e3e;
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
   }
-  .action-item .ai-icon { font-size: 20px; }
+
+  .rp-content {
+    position: relative; z-index: 3; padding: 26px 24px; text-align: center;
+    transition: opacity 0.3s ease;
+  }
+  .preview-card.blurred .rp-content { opacity: 0.25; }
+
+  .rp-name { font-size: 30px; font-weight: 900; color: white; letter-spacing: -1px; line-height: 1.1; }
+  .rp-role { font-size: 15px; color: #FF8A00; margin-top: 6px; font-weight: 700; }
+  .rp-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center;
+    font-size: 30px; z-index: 3; border: 2px solid rgba(255,255,255,0.4); color: white; padding-left: 6px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .preview-card.blurred .rp-play { opacity: 0; pointer-events: none; }
+  .rp-play:hover { transform: translate(-50%,-50%) scale(1.1); }
+
+  /* ===== ЭКРАН РЕЗУЛЬТАТА ===== */
+  .badge { 
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; 
+    background: rgba(16, 185, 129, 0.1); color: #10B981;
+    padding: 8px 16px; border-radius: 99px; margin-bottom: 20px; font-weight: 700; 
+  }
+  
+  .action-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  .action-item {
+    background: var(--surface); border-radius: 20px; padding: 20px; display: flex;
+    justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700;
+    cursor: pointer; border: 1px solid var(--border); box-shadow: var(--shadow-sm); 
+    transition: all 0.2s;
+  }
+  .action-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: #4F46E5; }
+  .action-item .ai-icon { font-size: 20px; color: var(--text-main); }
 
   .stub-note {
-    background: rgba(108,92,231,.1); border: 1px solid rgba(108,92,231,.3);
-    border-radius: 12px; padding: 14px; font-size: 12px; color: var(--muted);
-    line-height: 1.5; margin-top: 16px;
+    background: var(--surface-hover); border-radius: 16px; padding: 20px; 
+    font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-top: 30px;
+    border-left: 4px solid #A855F7;
   }
-  .stub-note b { color: var(--accent-2); }
+  .stub-note b { color: var(--text-main); }
+
+  .mobile-result-preview { display: block; margin-bottom: 24px; }
+  .mobile-result-preview .preview-card { border-width: 6px; border-radius: 32px; }
+  @media (min-width: 900px) { .mobile-result-preview { display: none; } }
+
+  /* ===== ФУТЕР САЙТА ===== */
+  .site-footer {
+    width: 100%; max-width: 1200px; margin: 0 auto;
+    padding: 24px 24px 110px; /* запас снизу под мобильный футер */
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    font-size: 14px; color: #6b7280;
+  }
+  .site-footer .footer-left {
+    font-weight: 500;
+  }
+  .site-footer .footer-right {
+    display: flex; gap: 20px; flex-wrap: wrap;
+  }
+  .site-footer a {
+    color: #6b7280; text-decoration: none; transition: color 0.2s;
+  }
+  .site-footer a:hover {
+    color: var(--text-main);
+  }
+
+  @media (min-width: 900px) {
+    .site-footer {
+      padding: 20px 24px 40px;
+    }
+  }
 </style>
 </head>
-<body>
-<div class="app">
+<body data-theme="light">
 
-  <div class="header">
-    <div class="logo">История<span> обо мне</span></div>
-    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-    <div class="step-label" id="stepLabel">Шаг 1 из 5</div>
-  </div>
+  <!-- ХЕДЕР -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">RE<span>_</span>YOU/ME</div>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Переключить тему">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
 
-  <div class="content" id="content">
-
-    <!-- ЭКРАН 1: Цель -->
-    <section class="screen active" data-step="1">
-      <h2>Для кого создаём историю?</h2>
-      <p class="subtitle">От этого зависит стиль и настроение вашей презентации.</p>
-      <div class="option-grid" id="goalOptions">
-        <div class="option" data-goal="work">
-          <div class="icon">💼</div>
-          <div><div class="opt-title">Работа</div><div class="opt-desc">Резюме, портфолио, самопрезентация</div></div>
-        </div>
-        <div class="option" data-goal="study">
-          <div class="icon">🎓</div>
-          <div><div class="opt-title">Учёба</div><div class="opt-desc">Поступление, стипендия, грант</div></div>
-        </div>
-        <div class="option" data-goal="love">
-          <div class="icon">❤️</div>
-          <div><div class="opt-title">Знакомство</div><div class="opt-desc">История о себе для новых отношений</div></div>
-        </div>
-        <div class="option" data-goal="card">
-          <div class="icon">✨</div>
-          <div><div class="opt-title">Визитка</div><div class="opt-desc">Короткая универсальная версия</div></div>
+  <!-- ОСНОВНОЙ МАКЕТ -->
+  <main class="layout">
+    
+    <!-- ЛЕВАЯ КОЛОНКА (ФОРМА) -->
+    <section class="form-panel">
+      
+      <!-- ЭКРАН 1: Цель -->
+      <div class="screen active" data-step="1">
+        <h2>Для кого создаём историю?</h2>
+        <p class="subtitle">Выбери вектор, и мы настроим стиль твоей презентации.</p>
+        <div class="option-grid" id="goalOptions">
+          <div class="option" data-goal="work">
+            <div class="icon">💼</div>
+            <div><div class="opt-title">Работа</div><div class="opt-desc">Резюме, портфолио, самопрезентация</div></div>
+          </div>
+          <div class="option" data-goal="study">
+            <div class="icon">🎓</div>
+            <div><div class="opt-title">Учёба</div><div class="opt-desc">Поступление, стипендия, грант</div></div>
+          </div>
+          <div class="option" data-goal="love">
+            <div class="icon">❤️</div>
+            <div><div class="opt-title">Знакомство</div><div class="opt-desc">История о себе для новых отношений</div></div>
+          </div>
+          <div class="option" data-goal="card">
+            <div class="icon">✨</div>
+            <div><div class="opt-title">Визитка</div><div class="opt-desc">Короткая универсальная версия</div></div>
+          </div>
         </div>
       </div>
+
+      <!-- ЭКРАН 2: Козыри -->
+      <div class="screen" data-step="2">
+        <h2>Твои три козыря</h2>
+        <p class="subtitle">Коротко и по делу — AI развернёт это в красивую историю.</p>
+        <div class="field">
+          <label>Главное достижение</label>
+          <div class="hint" id="hintAchievement">Например: «Привёл 50 клиентов» или «Победил в олимпиаде»</div>
+          <input type="text" id="achievement" placeholder="Одно достижение с цифрой или фактом">
+        </div>
+        <div class="field">
+          <label>Уникальная черта</label>
+          <div class="hint" id="hintTrait">В 3 словах: «Не боюсь ошибок», «Умею слушать»</div>
+          <input type="text" id="trait" placeholder="Три слова о вас">
+        </div>
+        <div class="field">
+          <label>Почему именно вы?</label>
+          <div class="hint" id="hintWhy">Одно предложение — ваша суперсила</div>
+          <textarea id="why" placeholder="Одно предложение..."></textarea>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 3: Файлы и ссылки -->
+      <div class="screen" data-step="3">
+        <h2>Файлы и ссылки</h2>
+        <p class="subtitle">Фото, дипломы, портфолио — всё, что усилит впечатление.</p>
+        <div class="field">
+          <label>Загрузите файлы</label>
+          <div class="dropzone" id="dropzone">
+            <div class="dz-icon">📎</div>
+            <div style="font-weight: 700; color: var(--text-main); font-size: 16px;">Нажмите или перетащите</div>
+            <div style="font-size:13px;margin-top:6px; font-weight: 500;">Фото, PDF, видео</div>
+          </div>
+          <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx">
+          <div class="file-list" id="fileList"></div>
+        </div>
+        <div class="field">
+          <label>Ссылки на соцсети / портфолио</label>
+          <div class="hint">Вставьте ссылки через запятую</div>
+          <textarea id="links" placeholder="https://..., https://..."></textarea>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 4: Атмосфера -->
+      <div class="screen" data-step="4">
+        <h2>Выберите атмосферу</h2>
+        <p class="subtitle">Финальные штрихи — и можно создавать историю.</p>
+        <div class="field">
+          <label>Настроение</label>
+          <div class="chips" id="moodChips">
+            <span class="chip" data-mood="drive">🔥 Драйв</span>
+            <span class="chip" data-mood="calm">🌿 Спокойствие</span>
+            <span class="chip" data-mood="inspire">✨ Вдохновение</span>
+            <span class="chip" data-mood="strict">🎯 Деловой</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Формат озвучки</label>
+          <div class="chips" id="voiceChips">
+            <span class="chip" data-voice="ai">🤖 AI-диктор</span>
+            <span class="chip" data-voice="self">🎙 Мой голос</span>
+            <span class="chip" data-voice="silent">🔇 Без озвучки</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ваш пол</label>
+          <div class="chips" id="genderChips">
+            <span class="chip" data-gender="male">👨 Мужской</span>
+            <span class="chip" data-gender="female">👩 Женский</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Как вас зовут?</label>
+          <input type="text" id="name" placeholder="Имя для заголовка">
+        </div>
+        <div class="stub-note">
+          <b>Это интерактивный прототип.</b> Кнопка «Создать историю» соберёт данные и покажет демо-результат. Сюда позже подключаются AI (текст), TTS (голос) и Remotion/FFmpeg (видео).
+        </div>
+      </div>
+
+      <!-- ЭКРАН 5: Результат -->
+      <div class="screen" data-step="5">
+        <div class="badge">✓ История готова</div>
+        
+        <!-- Мобильное превью -->
+        <div class="mobile-result-preview">
+          <div class="preview-card" id="mobilePreviewCard">
+            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop" id="previewImgMobile" alt="Превью">
+            <div class="floating-pill pill-1" id="pill1Mobile" style="font-size: 11px; padding: 5px 10px;">✨ style</div>
+            <div class="floating-pill pill-2" id="pill2Mobile" style="font-size: 11px; padding: 5px 10px;">🔥 vibe</div>
+            <div class="rp-play">▶</div>
+            <div class="rp-content">
+              <div class="rp-name" id="rpNameMobile">Ваше имя</div>
+              <div class="rp-role" id="rpRoleMobile">Ваша роль</div>
+            </div>
+          </div>
+        </div>
+
+        <h2>Твоя презентация</h2>
+        <p class="subtitle">Скачай или поделись — всё конфиденциально.</p>
+        
+        <div class="action-list">
+          <div class="action-item" onclick="alert('Демо: здесь будет скачивание MP4')">
+            <span>🎬 Скачать видео (9:16)</span><span class="ai-icon">↓</span>
+          </div>
+          <div class="action-item" onclick="alert('Демо: здесь будет генерация PDF')">
+            <span>📄 Скачать презентацию (PDF)</span><span class="ai-icon">↓</span>
+          </div>
+          <div class="action-item" onclick="alert('Демо: здесь будет публичная ссылка')">
+            <span>🔗 Ссылка-лендинг</span><span class="ai-icon">↗</span>
+          </div>
+          <div class="action-item" onclick="resetApp()" style="border-color: #FF2E63; color: #FF2E63;">
+            <span>↺ Создать заново</span><span class="ai-icon" style="color: #FF2E63;">↺</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Десктопная навигация -->
+      <div class="desktop-nav" id="desktopNav">
+        <button class="btn btn-ghost hidden" id="backBtnDesktop" onclick="prevStep()">←</button>
+        <button class="btn btn-primary" id="nextBtnDesktop" onclick="nextStep()" disabled>Далее</button>
+        <div class="share-menu" id="shareMenuDesktop">
+          <div class="share-option" onclick="shareTo('Telegram')"><span class="so-icon">✈️</span> Telegram</div>
+          <div class="share-option" onclick="shareTo('WhatsApp')"><span class="so-icon">💬</span> WhatsApp</div>
+          <div class="share-option" onclick="shareTo('VK')"><span class="so-icon">🅥</span> ВКонтакте</div>
+          <div class="share-option" onclick="shareTo('X')"><span class="so-icon">𝕏</span> X (Twitter)</div>
+          <div class="share-option" onclick="shareTo('Скопировать ссылку')"><span class="so-icon">🔗</span> Скопировать ссылку</div>
+        </div>
+      </div>
+
     </section>
 
-    <!-- ЭКРАН 2: Козыри -->
-    <section class="screen" data-step="2">
-      <h2>Ваши три козыря</h2>
-      <p class="subtitle">Коротко и по делу — AI развернёт это в историю.</p>
-
-      <div class="field">
-        <label>Главное достижение</label>
-        <div class="hint" id="hintAchievement">Например: «Привёл 50 клиентов» или «Победил в олимпиаде»</div>
-        <input type="text" id="achievement" placeholder="Одно достижение с цифрой или фактом">
-      </div>
-
-      <div class="field">
-        <label>Уникальная черта</label>
-        <div class="hint" id="hintTrait">В 3 словах: «Не боюсь ошибок», «Умею слушать»</div>
-        <input type="text" id="trait" placeholder="Три слова о вас">
-      </div>
-
-      <div class="field">
-        <label>Почему именно вы?</label>
-        <div class="hint" id="hintWhy">Одно предложение — ваша суперсила</div>
-        <textarea id="why" placeholder="Одно предложение..."></textarea>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 3: Файлы и ссылки -->
-    <section class="screen" data-step="3">
-      <h2>Файлы и ссылки</h2>
-      <p class="subtitle">Фото, дипломы, портфолио, соцсети — всё, что усилит историю.</p>
-
-      <div class="field">
-        <label>Загрузите файлы</label>
-        <div class="dropzone" id="dropzone">
-          <div class="dz-icon">📎</div>
-          <div>Нажмите или перетащите файлы</div>
-          <div style="font-size:11px;margin-top:6px;">Фото, PDF, видео</div>
+    <!-- ПРАВАЯ КОЛОНКА (ЖИВОЕ ПРЕВЬЮ) -->
+    <section class="preview-panel">
+      <div class="preview-card blurred" id="desktopPreview">
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop" id="previewImg" alt="Превью">
+        
+        <div class="blur-overlay">
+          <div class="ai-badge">
+            <span class="ai-spinner">✦</span>
+            <span id="aiStatusText">ИИ подбирает стиль под вашу цель...</span>
+          </div>
         </div>
-        <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx">
-        <div class="file-list" id="fileList"></div>
-      </div>
 
-      <div class="field">
-        <label>Ссылки на соцсети / портфолио</label>
-        <div class="hint">Вставьте ссылки через запятую</div>
-        <textarea id="links" placeholder="https://..., https://..."></textarea>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 4: Атмосфера -->
-    <section class="screen" data-step="4">
-      <h2>Выберите атмосферу</h2>
-      <p class="subtitle">Финальные штрихи — и можно создавать историю.</p>
-
-      <div class="field">
-        <label>Настроение</label>
-        <div class="chips" id="moodChips">
-          <span class="chip" data-mood="drive">🔥 Драйв</span>
-          <span class="chip" data-mood="calm">🌿 Спокойствие</span>
-          <span class="chip" data-mood="inspire">✨ Вдохновение</span>
-          <span class="chip" data-mood="strict">🎯 Деловой</span>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Формат озвучки</label>
-        <div class="chips" id="voiceChips">
-          <span class="chip" data-voice="ai">🤖 AI-диктор</span>
-          <span class="chip" data-voice="self">🎙 Мой голос</span>
-          <span class="chip" data-voice="silent">🔇 Без озвучки</span>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Как вас зовут?</label>
-        <input type="text" id="name" placeholder="Имя для заголовка">
-      </div>
-
-      <div class="stub-note">
-        <b>Это черновик прототипа.</b> Кнопка «Создать историю» пока соберёт данные в консоль и покажет демо-результат. Сюда позже подключаются AI (текст), TTS (голос) и Remotion/FFmpeg (видео).
-      </div>
-    </section>
-
-    <!-- ЭКРАН 5: Результат -->
-    <section class="screen" data-step="5">
-      <div class="badge">✓ История готова</div>
-      <div class="result-preview">
+        <div class="floating-pill pill-1" id="pill1">✨ Style</div>
+        <div class="floating-pill pill-2" id="pill2">★ AI Vibe</div>
+        <div class="floating-pill pill-3" id="pill3">😊 Ready</div>
+        
         <div class="rp-play">▶</div>
-        <div class="rp-name" id="rpName">Ваше имя</div>
-        <div class="rp-role" id="rpRole">Ваша роль</div>
+        
+        <div class="rp-content">
+          <div class="rp-name" id="rpNameDesktop">Имя скрыто</div>
+          <div class="rp-role" id="rpRoleDesktop">Выбери цель</div>
+        </div>
       </div>
-      <h2>Ваша презентация</h2>
-      <p class="subtitle">Скачайте или поделитесь — всё конфиденциально.</p>
-      <div class="action-list">
-        <div class="action-item" onclick="alert('Демо: здесь будет скачивание MP4 (Remotion/FFmpeg)')"><span>🎬 Скачать видео (9:16)</span><span class="ai-icon">↓</span></div>
-        <div class="action-item" onclick="alert('Демо: здесь будет генерация PDF-презентации')"><span>📄 Скачать презентацию (PDF)</span><span class="ai-icon">↓</span></div>
-        <div class="action-item" onclick="alert('Демо: здесь будет публичная ссылка-лендинг')"><span>🔗 Ссылка-лендинг</span><span class="ai-icon">↗</span></div>
-        <div class="action-item" onclick="resetApp()"><span>↺ Создать заново</span><span class="ai-icon">↺</span></div>
+      
+      <div style="margin-top: 30px; text-align: center; color: var(--text-muted); font-size: 14px; font-weight: 500;">
+        Живое превью вашей истории<br>появится после генерации
       </div>
     </section>
 
-  </div>
+  </main>
 
-  <!-- Кнопки навигации -->
-  <div class="footer">
-    <button class="btn btn-ghost hidden" id="backBtn" onclick="prevStep()">←</button>
-    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()" disabled>Далее</button>
-  </div>
+  <!-- ФУТЕР САЙТА -->
+  <footer class="site-footer">
+    <div class="footer-left">© Все права защищены. Евгений Казаков</div>
+    <div class="footer-right">
+      <a href="#" onclick="event.preventDefault(); alert('Демо: Политика конфиденциальности')">Политика конфиденциальности</a>
+      <a href="#" onclick="event.preventDefault(); alert('Демо: Пользовательское соглашение')">Пользовательское соглашение</a>
+    </div>
+  </footer>
 
-</div>
+  <!-- МОБИЛЬНЫЙ ФУТЕР -->
+  <div class="mobile-footer" id="mobileFooter">
+    <button class="btn btn-ghost hidden" id="backBtnMobile" onclick="prevStep()">←</button>
+    <button class="btn btn-primary" id="nextBtnMobile" onclick="nextStep()" disabled>Далее</button>
+    <div class="share-menu" id="shareMenuMobile">
+      <div class="share-option" onclick="shareTo('Telegram')"><span class="so-icon">✈️</span> Telegram</div>
+      <div class="share-option" onclick="shareTo('WhatsApp')"><span class="so-icon">💬</span> WhatsApp</div>
+      <div class="share-option" onclick="shareTo('VK')"><span class="so-icon">🅥</span> ВКонтакте</div>
+      <div class="share-option" onclick="shareTo('X')"><span class="so-icon">𝕏</span> X (Twitter)</div>
+      <div class="share-option" onclick="shareTo('Скопировать ссылку')"><span class="so-icon">🔗</span> Скопировать ссылку</div>
+    </div>
+  </div>
 
 <script>
-  // ===== Состояние приложения =====
+  const PHOTOS = {
+    female: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop',
+    male: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop'
+  };
+
+  // ===== 1. ТЕМА =====
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const body = document.body;
+
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    body.setAttribute('data-theme', 'dark');
+    themeIcon.textContent = '☀️';
+  }
+
+  function toggleTheme() {
+    const isDark = body.getAttribute('data-theme') === 'dark';
+    body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeIcon.textContent = isDark ? '🌙' : '☀️';
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+  }
+
+  // ===== 2. СОСТОЯНИЕ =====
   const state = {
     step: 1,
     goal: null,
@@ -297,58 +652,127 @@
     links: '',
     mood: null,
     voice: null,
+    gender: null,
     name: ''
   };
   const TOTAL = 5;
 
-  // ===== Навигация =====
+  const nextBtnMobile = document.getElementById('nextBtnMobile');
+  const nextBtnDesktop = document.getElementById('nextBtnDesktop');
+  const backBtnMobile = document.getElementById('backBtnMobile');
+  const backBtnDesktop = document.getElementById('backBtnDesktop');
+  const mobileFooter = document.getElementById('mobileFooter');
+  const desktopNav = document.getElementById('desktopNav');
+  const shareMenuMobile = document.getElementById('shareMenuMobile');
+  const shareMenuDesktop = document.getElementById('shareMenuDesktop');
+
+  const AI_STEP_MESSAGES = {
+    1: 'ИИ подбирает стиль под вашу цель...',
+    2: 'ИИ упаковывает ваши сильные стороны...',
+    3: 'ИИ анализирует файлы и портфолио...',
+    4: 'ИИ настраивает атмосферу и озвучку...'
+  };
+
+  // ===== 3. НАВИГАЦИЯ И ВАЛИДАЦИЯ =====
   function updateUI() {
     document.querySelectorAll('.screen').forEach(s => {
       s.classList.toggle('active', Number(s.dataset.step) === state.step);
     });
-    document.getElementById('progressBar').style.width = ((state.step - 1) / (TOTAL - 1)) * 100 + '%';
-    document.getElementById('stepLabel').textContent = `Шаг ${state.step} из ${TOTAL}`;
-    document.getElementById('backBtn').classList.toggle('hidden', state.step === 1 || state.step === TOTAL);
-    const nextBtn = document.getElementById('nextBtn');
-    if (state.step === TOTAL) {
-      nextBtn.style.display = 'none';
+
+    const isFirst = state.step === 1;
+    const isLast = state.step === TOTAL;
+
+    // Показываем навигацию всегда (на финальном экране тоже)
+    mobileFooter.style.display = 'flex';
+    desktopNav.style.display = 'flex';
+
+    // Скрываем кнопку назад на первом и последнем шаге
+    const hideBack = isFirst || isLast;
+    backBtnMobile.classList.toggle('hidden', hideBack);
+    backBtnDesktop.classList.toggle('hidden', hideBack);
+
+    // Текст кнопки вперёд
+    let btnHtml = 'Далее';
+    if (state.step === 4) btnHtml = 'Создать историю';
+    if (isLast) btnHtml = 'Отправить в соцсети <span style="font-size:14px;opacity:.85;">▾</span>';
+
+    nextBtnMobile.innerHTML = btnHtml;
+    nextBtnDesktop.innerHTML = btnHtml;
+
+    // На финальном экране кнопка всегда активна
+    if (isLast) {
+      nextBtnMobile.disabled = false;
+      nextBtnDesktop.disabled = false;
     } else {
-      nextBtn.style.display = '';
-      nextBtn.textContent = state.step === 4 ? 'Создать историю' : 'Далее';
+      validateStep();
     }
-    validateStep();
+
+    // Закрываем меню при смене шага
+    closeShareMenus();
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateDesktopPreview();
   }
 
-  // ===== Валидация шага =====
   function validateStep() {
-    const nextBtn = document.getElementById('nextBtn');
     let ok = false;
     switch (state.step) {
       case 1: ok = !!state.goal; break;
       case 2: ok = state.achievement.trim() && state.trait.trim() && state.why.trim(); break;
-      case 3: ok = true; break; // файлы опциональны
-      case 4: ok = !!state.mood && !!state.voice && state.name.trim(); break;
+      case 3: ok = true; break;
+      case 4: ok = !!state.mood && !!state.voice && !!state.gender && state.name.trim(); break;
       default: ok = true;
     }
-    nextBtn.disabled = !ok;
+    nextBtnMobile.disabled = !ok;
+    nextBtnDesktop.disabled = !ok;
   }
 
   function nextStep() {
     if (state.step === 4) { generateStory(); return; }
+    if (state.step === 5) { toggleShareMenu(); return; }
     if (state.step < TOTAL) { state.step++; updateUI(); }
   }
   function prevStep() { if (state.step > 1) { state.step--; updateUI(); } }
+
   function resetApp() {
     Object.assign(state, { step: 1, goal: null, achievement: '', trait: '', why: '',
-      files: [], links: '', mood: null, voice: null, name: '' });
+      files: [], links: '', mood: null, voice: null, gender: null, name: '' });
     document.querySelectorAll('.option.selected, .chip.selected').forEach(e => e.classList.remove('selected'));
     ['achievement','trait','why','links','name'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('fileList').innerHTML = '';
     updateUI();
   }
 
-  // ===== Шаг 1: цель =====
+  // ===== МЕНЮ СОЦСЕТЕЙ =====
+  function toggleShareMenu() {
+    const isMobile = window.innerWidth < 900;
+    const menu = isMobile ? shareMenuMobile : shareMenuDesktop;
+    const other = isMobile ? shareMenuDesktop : shareMenuMobile;
+    other.classList.remove('open');
+    menu.classList.toggle('open');
+  }
+  function closeShareMenus() {
+    shareMenuMobile.classList.remove('open');
+    shareMenuDesktop.classList.remove('open');
+  }
+  function shareTo(network) {
+    closeShareMenus();
+    if (network === 'Скопировать ссылку') {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('https://re-you.me/demo').catch(()=>{});
+      }
+      alert('Ссылка скопирована (демо)');
+    } else {
+      alert('Демо: отправка истории в ' + network);
+    }
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.desktop-nav') && !e.target.closest('.mobile-footer')) {
+      closeShareMenus();
+    }
+  });
+
+  // ===== 4. ШАГ 1: ЦЕЛЬ =====
   document.querySelectorAll('#goalOptions .option').forEach(opt => {
     opt.addEventListener('click', () => {
       document.querySelectorAll('#goalOptions .option').forEach(o => o.classList.remove('selected'));
@@ -356,31 +780,16 @@
       state.goal = opt.dataset.goal;
       updateHints();
       validateStep();
+      updateDesktopPreview();
     });
   });
 
-  // ===== Шаг 2: подсказки под цель =====
+  // ===== 5. ШАГ 2: ПОДСКАЗКИ =====
   const hints = {
-    work: {
-      achievement: 'Например: «Сэкономил 200 000 ₽» или «Вывел продукт на рынок»',
-      trait: 'В 3 словах: «Спокоен под давлением»',
-      why: 'Одно предложение: чем вы полезны команде'
-    },
-    study: {
-      achievement: 'Например: «Призёр олимпиады» или «Средний балл 4.9»',
-      trait: 'В 3 словах: «Люблю исследовать»',
-      why: 'Почему вам стоит дать место / грант'
-    },
-    love: {
-      achievement: 'Например: «Съездил в 10 стран» или «Собрал 100 друзей»',
-      trait: 'В 3 словах: «Верный и смешной»',
-      why: 'Какая вы в отношениях — одно предложение'
-    },
-    card: {
-      achievement: 'Ваш главный факт о себе',
-      trait: 'Три слова-визитки',
-      why: 'Одно предложение — что вы несёте миру'
-    }
+    work: { achievement: 'Например: «Сэкономил 200 000 ₽»', trait: 'В 3 словах: «Спокоен под давлением»', why: 'Чем вы полезны команде' },
+    study: { achievement: 'Например: «Призёр олимпиады»', trait: 'В 3 словах: «Люблю исследовать»', why: 'Почему вам стоит дать грант' },
+    love: { achievement: 'Например: «Съездил в 10 стран»', trait: 'В 3 словах: «Верный и смешной»', why: 'Какая вы в отношениях' },
+    card: { achievement: 'Ваш главный факт о себе', trait: 'Три слова-визитки', why: 'Что вы несёте миру' }
   };
   function updateHints() {
     const h = hints[state.goal];
@@ -390,15 +799,15 @@
     document.getElementById('hintWhy').textContent = h.why;
   }
 
-  // ===== Шаг 2: ввод =====
   ['achievement','trait','why'].forEach(id => {
     document.getElementById(id).addEventListener('input', e => {
       state[id] = e.target.value;
       validateStep();
+      updateDesktopPreview();
     });
   });
 
-  // ===== Шаг 3: файлы =====
+  // ===== 6. ШАГ 3: ФАЙЛЫ =====
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
   dropzone.addEventListener('click', () => fileInput.click());
@@ -411,9 +820,7 @@
   fileInput.addEventListener('change', e => addFiles(e.target.files));
 
   function addFiles(fileList) {
-    [...fileList].forEach(f => {
-      state.files.push({ name: f.name, size: f.size, type: f.type });
-    });
+    [...fileList].forEach(f => state.files.push({ name: f.name, size: f.size, type: f.type }));
     renderFiles();
   }
   function renderFiles() {
@@ -427,42 +834,117 @@
 
   document.getElementById('links').addEventListener('input', e => { state.links = e.target.value; });
 
-  // ===== Шаг 4: чипсы =====
-  function setupChips(containerId, key) {
+  // ===== 7. ШАГ 4: ЧИПСЫ =====
+  function setupChips(containerId, key, callback) {
     document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll(`#${containerId} .chip`).forEach(c => c.classList.remove('selected'));
         chip.classList.add('selected');
         state[key] = chip.dataset[key];
         validateStep();
+        if (callback) callback();
       });
     });
   }
   setupChips('moodChips', 'mood');
   setupChips('voiceChips', 'voice');
-  document.getElementById('name').addEventListener('input', e => { state.name = e.target.value; validateStep(); });
+  setupChips('genderChips', 'gender', () => {
+    updatePreviewPhoto();
+    updateDesktopPreview();
+  });
 
-  // ===== Генерация (заглушка) =====
+  document.getElementById('name').addEventListener('input', e => { 
+    state.name = e.target.value; 
+    validateStep(); 
+    updateDesktopPreview();
+  });
+
+  // ===== 8. ФОТО ПО ПОЛУ =====
+  function updatePreviewPhoto() {
+    let src = PHOTOS.female;
+    if (state.gender === 'male') src = PHOTOS.male;
+    else if (state.gender === 'female') src = PHOTOS.female;
+
+    document.getElementById('previewImg').src = src;
+    document.getElementById('previewImgMobile').src = src;
+  }
+
+  // ===== 9. ПРЕВЬЮ =====
+  function updateDesktopPreview() {
+    const isFinal = state.step === 5;
+    const preview = document.getElementById('desktopPreview');
+    
+    if (isFinal) {
+      preview.classList.remove('blurred');
+    } else {
+      preview.classList.add('blurred');
+    }
+
+    const statusText = document.getElementById('aiStatusText');
+    if (AI_STEP_MESSAGES[state.step]) {
+      statusText.textContent = AI_STEP_MESSAGES[state.step];
+    }
+
+    updatePreviewPhoto();
+
+    const roleMap = { work: 'Профессионал', study: 'Абитуриент', love: 'Интересная личность', card: 'Визитка' };
+    
+    const nameText = isFinal ? (state.name || 'Твоё имя') : 'Имя скрыто';
+    const roleText = state.goal ? roleMap[state.goal] : 'Выбери цель';
+    
+    document.getElementById('rpNameDesktop').textContent = nameText;
+    document.getElementById('rpRoleDesktop').textContent = isFinal && state.trait ? roleText + ' · ' + state.trait : roleText;
+    
+    const pill1 = document.getElementById('pill1');
+    const pill2 = document.getElementById('pill2');
+    const pill3 = document.getElementById('pill3');
+    const pill1M = document.getElementById('pill1Mobile');
+    const pill2M = document.getElementById('pill2Mobile');
+
+    let p1 = '✨ Style', p2 = '★ AI Vibe', p3 = '😊 Ready', bg1 = 'rgba(255,46,99,0.85)', bg2 = 'rgba(79,70,229,0.85)';
+
+    if (state.goal === 'work') {
+      p1 = '💼 Expert'; p2 = '📈 Growth'; p3 = '⭐ Top Rated';
+      bg1 = 'rgba(79, 70, 229, 0.9)'; bg2 = 'rgba(255, 46, 99, 0.9)';
+    } else if (state.goal === 'love') {
+      p1 = '❤️ Kind'; p2 = '✨ Fun'; p3 = '🌍 Traveler';
+      bg1 = 'rgba(255, 46, 99, 0.9)'; bg2 = 'rgba(168, 85, 247, 0.9)';
+    } else if (state.goal === 'study') {
+      p1 = '🎓 Smart'; p2 = '🚀 Future'; p3 = '🏆 Best';
+      bg1 = 'rgba(6, 182, 212, 0.9)'; bg2 = 'rgba(79, 70, 229, 0.9)';
+    }
+
+    pill1.textContent = p1; pill1.style.background = bg1;
+    pill2.textContent = p2; pill2.style.background = bg2;
+    pill3.textContent = p3;
+
+    if (pill1M) { pill1M.textContent = p1; pill1M.style.background = bg1; }
+    if (pill2M) { pill2M.textContent = p2; pill2M.style.background = bg2; }
+  }
+
+  // ===== 10. ГЕНЕРАЦИЯ =====
   function generateStory() {
-    const nextBtn = document.getElementById('nextBtn');
-    nextBtn.disabled = true;
-    nextBtn.textContent = 'Создаём...';
+    nextBtnMobile.disabled = true;
+    nextBtnDesktop.disabled = true;
+    nextBtnMobile.textContent = 'Создаём...';
+    nextBtnDesktop.textContent = 'Создаём...';
 
-    // Здесь позже: fetch на бэкенд (AI текст → TTS → Remotion → MP4)
     console.log('=== ДАННЫЕ ДЛЯ ГЕНЕРАЦИИ ===', JSON.parse(JSON.stringify(state)));
 
     setTimeout(() => {
       const roleMap = { work: 'Профессионал', study: 'Абитуриент', love: 'Интересная личность', card: 'Визитка' };
-      document.getElementById('rpName').textContent = state.name || 'Ваше имя';
-      document.getElementById('rpRole').textContent = roleMap[state.goal] + ' · ' + state.trait;
+      
+      updatePreviewPhoto();
+      document.getElementById('rpNameMobile').textContent = state.name || 'Ваше имя';
+      document.getElementById('rpRoleMobile').textContent = roleMap[state.goal] + ' · ' + state.trait;
+
       state.step = 5;
       updateUI();
-      nextBtn.disabled = false;
-      nextBtn.textContent = 'Далее';
-    }, 1200);
+    }, 1500);
   }
 
-  // ===== Старт =====
+  // ===== СТАРТ =====
+  updatePreviewPhoto();
   updateUI();
 </script>
 </body>
