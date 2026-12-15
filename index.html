@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>RE_YOU/ME — твоя персональная история</title>
+<title>RE_YOUME — твоя персональная история</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
@@ -152,6 +152,21 @@
     box-shadow: 0 0 0 4px rgba(255, 46, 99, 0.1); 
   }
   input::placeholder, textarea::placeholder { color: #9CA3AF; }
+
+  /* Ошибка валидации */
+  textarea.invalid, input.invalid {
+    border-color: #EF4444 !important;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12) !important;
+  }
+  .error-msg {
+    display: none;
+    color: #EF4444;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .error-msg.show { display: block; }
 
   /* ===== ДРОПЗОНА ===== */
   .dropzone {
@@ -364,28 +379,18 @@
   /* ===== ФУТЕР САЙТА ===== */
   .site-footer {
     width: 100%; max-width: 1200px; margin: 0 auto;
-    padding: 24px 24px 110px; /* запас снизу под мобильный футер */
+    padding: 24px 24px 110px;
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 12px;
     font-size: 14px; color: #6b7280;
   }
-  .site-footer .footer-left {
-    font-weight: 500;
-  }
-  .site-footer .footer-right {
-    display: flex; gap: 20px; flex-wrap: wrap;
-  }
-  .site-footer a {
-    color: #6b7280; text-decoration: none; transition: color 0.2s;
-  }
-  .site-footer a:hover {
-    color: var(--text-main);
-  }
+  .site-footer .footer-left { font-weight: 500; }
+  .site-footer .footer-right { display: flex; gap: 20px; flex-wrap: wrap; }
+  .site-footer a { color: #6b7280; text-decoration: none; transition: color 0.2s; }
+  .site-footer a:hover { color: var(--text-main); }
 
   @media (min-width: 900px) {
-    .site-footer {
-      padding: 20px 24px 40px;
-    }
+    .site-footer { padding: 20px 24px 40px; }
   }
 </style>
 </head>
@@ -394,7 +399,7 @@
   <!-- ХЕДЕР -->
   <header class="header">
     <div class="header-inner">
-      <div class="logo">RE<span>_</span>YOU/ME</div>
+      <div class="logo">RE<span>_</span>YOUME</div>
       <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Переключить тему">
         <span id="themeIcon">🌙</span>
       </button>
@@ -468,8 +473,9 @@
         </div>
         <div class="field">
           <label>Ссылки на соцсети / портфолио</label>
-          <div class="hint">Вставьте ссылки через запятую</div>
+          <div class="hint">Вставьте ссылки через запятую или с новой строки (например, https://vk.com/id)</div>
           <textarea id="links" placeholder="https://..., https://..."></textarea>
+          <div class="error-msg" id="linksError"></div>
         </div>
       </div>
 
@@ -618,9 +624,10 @@
   </div>
 
 <script>
+  // Фото по полу: женское и славянский типаж юноши
   const PHOTOS = {
     female: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop',
-    male: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop'
+    male: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop'
   };
 
   // ===== 1. ТЕМА =====
@@ -650,6 +657,7 @@
     why: '',
     files: [],
     links: '',
+    linksValid: true,
     mood: null,
     voice: null,
     gender: null,
@@ -665,6 +673,8 @@
   const desktopNav = document.getElementById('desktopNav');
   const shareMenuMobile = document.getElementById('shareMenuMobile');
   const shareMenuDesktop = document.getElementById('shareMenuDesktop');
+  const linksInput = document.getElementById('links');
+  const linksError = document.getElementById('linksError');
 
   const AI_STEP_MESSAGES = {
     1: 'ИИ подбирает стиль под вашу цель...',
@@ -673,7 +683,36 @@
     4: 'ИИ настраивает атмосферу и озвучку...'
   };
 
-  // ===== 3. НАВИГАЦИЯ И ВАЛИДАЦИЯ =====
+  // ===== 3. ВАЛИДАЦИЯ ССЫЛОК =====
+  const URL_REGEX = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([\/?#].*)?$/i;
+
+  function validateLinks(rawValue) {
+    const value = rawValue.trim();
+    if (!value) {
+      setLinksError(false, '');
+      return true;
+    }
+
+    const tokens = value.split(/[\s,;\n]+/).filter(Boolean);
+    for (const token of tokens) {
+      if (!URL_REGEX.test(token)) {
+        setLinksError(true, `Некорректный формат ссылки: «${token}». Пример: https://instagram.com/username`);
+        return false;
+      }
+    }
+
+    setLinksError(false, '');
+    return true;
+  }
+
+  function setLinksError(hasError, message) {
+    state.linksValid = !hasError;
+    linksInput.classList.toggle('invalid', hasError);
+    linksError.textContent = message;
+    linksError.classList.toggle('show', hasError);
+  }
+
+  // ===== 4. НАВИГАЦИЯ И ВАЛИДАЦИЯ =====
   function updateUI() {
     document.querySelectorAll('.screen').forEach(s => {
       s.classList.toggle('active', Number(s.dataset.step) === state.step);
@@ -682,16 +721,13 @@
     const isFirst = state.step === 1;
     const isLast = state.step === TOTAL;
 
-    // Показываем навигацию всегда (на финальном экране тоже)
     mobileFooter.style.display = 'flex';
     desktopNav.style.display = 'flex';
 
-    // Скрываем кнопку назад на первом и последнем шаге
     const hideBack = isFirst || isLast;
     backBtnMobile.classList.toggle('hidden', hideBack);
     backBtnDesktop.classList.toggle('hidden', hideBack);
 
-    // Текст кнопки вперёд
     let btnHtml = 'Далее';
     if (state.step === 4) btnHtml = 'Создать историю';
     if (isLast) btnHtml = 'Отправить в соцсети <span style="font-size:14px;opacity:.85;">▾</span>';
@@ -699,7 +735,6 @@
     nextBtnMobile.innerHTML = btnHtml;
     nextBtnDesktop.innerHTML = btnHtml;
 
-    // На финальном экране кнопка всегда активна
     if (isLast) {
       nextBtnMobile.disabled = false;
       nextBtnDesktop.disabled = false;
@@ -707,9 +742,7 @@
       validateStep();
     }
 
-    // Закрываем меню при смене шага
     closeShareMenus();
-
     window.scrollTo({ top: 0, behavior: 'smooth' });
     updateDesktopPreview();
   }
@@ -719,7 +752,7 @@
     switch (state.step) {
       case 1: ok = !!state.goal; break;
       case 2: ok = state.achievement.trim() && state.trait.trim() && state.why.trim(); break;
-      case 3: ok = true; break;
+      case 3: ok = state.linksValid; break;
       case 4: ok = !!state.mood && !!state.voice && !!state.gender && state.name.trim(); break;
       default: ok = true;
     }
@@ -736,10 +769,11 @@
 
   function resetApp() {
     Object.assign(state, { step: 1, goal: null, achievement: '', trait: '', why: '',
-      files: [], links: '', mood: null, voice: null, gender: null, name: '' });
+      files: [], links: '', linksValid: true, mood: null, voice: null, gender: null, name: '' });
     document.querySelectorAll('.option.selected, .chip.selected').forEach(e => e.classList.remove('selected'));
     ['achievement','trait','why','links','name'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('fileList').innerHTML = '';
+    setLinksError(false, '');
     updateUI();
   }
 
@@ -772,7 +806,7 @@
     }
   });
 
-  // ===== 4. ШАГ 1: ЦЕЛЬ =====
+  // ===== 5. ШАГ 1: ЦЕЛЬ =====
   document.querySelectorAll('#goalOptions .option').forEach(opt => {
     opt.addEventListener('click', () => {
       document.querySelectorAll('#goalOptions .option').forEach(o => o.classList.remove('selected'));
@@ -784,7 +818,7 @@
     });
   });
 
-  // ===== 5. ШАГ 2: ПОДСКАЗКИ =====
+  // ===== 6. ШАГ 2: ПОДСКАЗКИ =====
   const hints = {
     work: { achievement: 'Например: «Сэкономил 200 000 ₽»', trait: 'В 3 словах: «Спокоен под давлением»', why: 'Чем вы полезны команде' },
     study: { achievement: 'Например: «Призёр олимпиады»', trait: 'В 3 словах: «Люблю исследовать»', why: 'Почему вам стоит дать грант' },
@@ -807,7 +841,7 @@
     });
   });
 
-  // ===== 6. ШАГ 3: ФАЙЛЫ =====
+  // ===== 7. ШАГ 3: ФАЙЛЫ И ССЫЛКИ =====
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
   dropzone.addEventListener('click', () => fileInput.click());
@@ -832,9 +866,13 @@
   function removeFile(i) { state.files.splice(i, 1); renderFiles(); }
   function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  document.getElementById('links').addEventListener('input', e => { state.links = e.target.value; });
+  linksInput.addEventListener('input', e => {
+    state.links = e.target.value;
+    validateLinks(e.target.value);
+    validateStep();
+  });
 
-  // ===== 7. ШАГ 4: ЧИПСЫ =====
+  // ===== 8. ШАГ 4: ЧИПСЫ =====
   function setupChips(containerId, key, callback) {
     document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
       chip.addEventListener('click', () => {
@@ -859,7 +897,7 @@
     updateDesktopPreview();
   });
 
-  // ===== 8. ФОТО ПО ПОЛУ =====
+  // ===== 9. ФОТО ПО ПОЛУ =====
   function updatePreviewPhoto() {
     let src = PHOTOS.female;
     if (state.gender === 'male') src = PHOTOS.male;
@@ -869,7 +907,7 @@
     document.getElementById('previewImgMobile').src = src;
   }
 
-  // ===== 9. ПРЕВЬЮ =====
+  // ===== 10. ПРЕВЬЮ =====
   function updateDesktopPreview() {
     const isFinal = state.step === 5;
     const preview = document.getElementById('desktopPreview');
@@ -922,7 +960,7 @@
     if (pill2M) { pill2M.textContent = p2; pill2M.style.background = bg2; }
   }
 
-  // ===== 10. ГЕНЕРАЦИЯ =====
+  // ===== 11. ГЕНЕРАЦИЯ =====
   function generateStory() {
     nextBtnMobile.disabled = true;
     nextBtnDesktop.disabled = true;
