@@ -54,12 +54,12 @@
     position: sticky; top: 0; z-index: 50;
     background: var(--bg); backdrop-filter: blur(10px);
     transition: background 0.3s;
-    display: flex; justify-content: center;
+    display: flex; flex-direction: column; align-items: center;
   }
   
   .header-inner {
     display: flex; justify-content: space-between; align-items: center;
-    width: 100%; max-width: 1200px; padding: 20px 24px;
+    width: 100%; max-width: 1200px; padding: 20px 24px 12px;
   }
   
   .logo {
@@ -75,6 +75,18 @@
     font-size: 20px; transition: all 0.2s; box-shadow: var(--shadow-sm);
   }
   .theme-toggle:active { transform: scale(0.9); }
+
+  /* Тонкий прогресс-бар */
+  .step-progress {
+    width: 100%; max-width: 1200px; padding: 0 24px;
+  }
+  .step-progress-track {
+    height: 3px; background: var(--border); border-radius: 99px; overflow: hidden;
+  }
+  .step-progress-fill {
+    height: 100%; width: 0%; background: var(--grad-pink); border-radius: 99px;
+    transition: width 0.35s ease;
+  }
 
   /* ===== ОСНОВНОЙ МАКЕТ ===== */
   .layout {
@@ -141,7 +153,7 @@
   .field label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
   .field .hint { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-weight: 500; }
   
-  input[type="text"], textarea {
+  input[type="text"], input[type="email"], textarea {
     width: 100%; background: var(--surface); border: 2px solid var(--border);
     border-radius: 20px; padding: 18px 20px; color: var(--text-main); font-size: 16px;
     font-family: inherit; font-weight: 500; transition: all 0.2s; box-shadow: var(--shadow-sm);
@@ -201,6 +213,8 @@
   #moodChips .chip.selected[data-mood="inspire"] { background: var(--grad-purple); border-color: transparent; color: white; }
   #voiceChips .chip.selected { background: var(--grad-blue); border-color: transparent; color: white; }
   #genderChips .chip.selected { background: var(--grad-pink); border-color: transparent; color: white; }
+  #ctaChips .chip.selected { background: var(--grad-purple); border-color: transparent; color: white; }
+  #scenarioChips .chip.selected { background: var(--grad-blue); border-color: transparent; color: white; }
 
   /* ===== КНОПКИ ===== */
   .btn {
@@ -273,7 +287,7 @@
     opacity: 0.45;
   }
 
-  /* Оверлей ИИ-генерации */
+  /* Оверлей процесса */
   .blur-overlay {
     position: absolute; inset: 0; z-index: 4;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -311,7 +325,6 @@
     z-index: 2; pointer-events: none;
   }
   
-  /* Плавающие элементы (Pills) — разнесены по углам */
   .floating-pill {
     position: absolute; z-index: 3; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 13px; color: white;
@@ -404,6 +417,11 @@
         <span id="themeIcon">🌙</span>
       </button>
     </div>
+    <div class="step-progress">
+      <div class="step-progress-track">
+        <div class="step-progress-fill" id="stepProgressFill"></div>
+      </div>
+    </div>
   </header>
 
   <!-- ОСНОВНОЙ МАКЕТ -->
@@ -412,7 +430,7 @@
     <!-- ЛЕВАЯ КОЛОНКА (ФОРМА) -->
     <section class="form-panel">
       
-      <!-- ЭКРАН 1: Цель -->
+      <!-- ЭКРАН 1: Цель и запрос принимающей стороны -->
       <div class="screen active" data-step="1">
         <h2>Для кого создаём историю?</h2>
         <p class="subtitle">Выбери вектор, и мы настроим стиль твоей презентации.</p>
@@ -434,12 +452,33 @@
             <div><div class="opt-title">Визитка</div><div class="opt-desc">Короткая универсальная версия</div></div>
           </div>
         </div>
+
+        <div class="field" id="scenarioField" style="display:none; margin-top:24px;">
+          <label>Какой запрос принимающей стороны закрываем?</label>
+          <div class="hint" id="scenarioHint">Выберите ситуацию, в которой презентацию будут смотреть.</div>
+          <div class="chips" id="scenarioChips"></div>
+
+          <div class="field" style="margin-top:16px; margin-bottom:0;">
+            <label>Свой вариант</label>
+            <div class="hint">Опишите запрос своими словами</div>
+            <input type="text" id="customScenario" placeholder="Например: Почему я подхожу на роль">
+          </div>
+
+          <div class="stub-note" id="scenarioDetail" style="display:none;"></div>
+        </div>
       </div>
 
       <!-- ЭКРАН 2: Козыри -->
       <div class="screen" data-step="2">
-        <h2>Твои три козыря</h2>
-        <p class="subtitle">Коротко и по делу — AI развернёт это в красивую историю.</p>
+        <h2 id="step2Title">Твои три козыря</h2>
+        <p class="subtitle" id="step2Subtitle">Коротко и по делу — развернём это в красивую историю.</p>
+
+        <div class="field">
+          <label>Заголовок — ответ на запрос</label>
+          <div class="hint" id="hintHeadline">Так принимающая сторона поймёт, зачем смотреть</div>
+          <input type="text" id="headline" placeholder="Например: 1 минута: почему я подхожу на роль">
+        </div>
+
         <div class="field">
           <label>Главное достижение</label>
           <div class="hint" id="hintAchievement">Например: «Привёл 50 клиентов» или «Победил в олимпиаде»</div>
@@ -510,6 +549,22 @@
         </div>
 
         <div class="field">
+          <label>Следующий шаг для принимающей стороны</label>
+          <div class="hint">Что ей сделать после просмотра?</div>
+          <div class="chips" id="ctaChips">
+            <span class="chip" data-cta="Написать мне">Написать мне</span>
+            <span class="chip" data-cta="Назначить встречу">Назначить встречу</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ваша электронная почта</label>
+          <div class="hint">Чтобы принимающая сторона могла с вами связаться</div>
+          <input type="email" id="email" inputmode="email" placeholder="name@example.com">
+          <div class="error-msg" id="emailError"></div>
+        </div>
+
+        <div class="field">
           <label>Как вас зовут?</label>
           <input type="text" id="name" placeholder="Имя для заголовка">
         </div>
@@ -522,7 +577,6 @@
       <div class="screen" data-step="5">
         <div class="badge">✓ История готова</div>
         
-        <!-- Мобильное превью -->
         <div class="mobile-result-preview">
           <div class="preview-card" id="mobilePreviewCard">
             <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop" id="previewImgMobile" alt="Превью">
@@ -578,12 +632,12 @@
         <div class="blur-overlay">
           <div class="ai-badge">
             <span class="ai-spinner">✦</span>
-            <span id="aiStatusText">ИИ подбирает стиль под вашу цель...</span>
+            <span id="aiStatusText">Подбираем стиль под вашу цель...</span>
           </div>
         </div>
 
         <div class="floating-pill pill-1" id="pill1">✨ Style</div>
-        <div class="floating-pill pill-2" id="pill2">★ AI Vibe</div>
+        <div class="floating-pill pill-2" id="pill2">★ Vibe</div>
         <div class="floating-pill pill-3" id="pill3">😊 Ready</div>
         
         <div class="rp-play">▶</div>
@@ -624,10 +678,44 @@
   </div>
 
 <script>
-  // Фото по полу: женское и славянский типаж юноши
   const PHOTOS = {
     female: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop',
     male: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop'
+  };
+
+  const SCENARIOS = {
+    work: [
+      { id: 'work_many', title: 'Много откликов на вакансию', request: '«Это вообще релевантно?»', want: '60–90 секунд: кто вы, почему вакансия, один доказательный результат', headline: '1 минута: почему я подхожу на роль' },
+      { id: 'work_motivation', title: 'Резюме подходит, но непонятна мотивация', request: '«Зачем ему это именно здесь?»', want: 'Связь опыта с 2–3 требованиями вакансии, причина интереса к компании', headline: 'Почему я выбрал эту роль и компанию' },
+      { id: 'work_gap', title: 'Сомнение: перерыв, смена профессии, релокация', request: '«Что стоит за перерывом или сменой?»', want: 'Объяснение без оправданий: что было, что сделано, почему сейчас', headline: 'Что было, что я сделал и почему сейчас' },
+      { id: 'work_finalists', title: 'Сравнение финалистов', request: '«Кто из нескольких лучше подходит?»', want: 'Сравнимые примеры «задача — действие — результат»', headline: 'Задача — действие — результат: почему я' },
+      { id: 'work_present', title: 'Роль требует презентаций / клиентской работы', request: '«Умеет ли он структурировать и говорить?»', want: 'Короткая структурированная самопрезентация', headline: 'Коротко и по делу: как я думаю и говорю' },
+      { id: 'work_referral', title: 'Внутренняя рекомендация', request: '«Подтверждается ли первое впечатление?»', want: 'Подтверждение компетенции и адекватности роли', headline: 'Подтверждаю рекомендацию: чем я полезен' },
+      { id: 'work_prep', title: 'Подготовка к интервью', request: '«С кем я буду говорить и о чём?»', want: 'Ясная траектория опыта и заявленные навыки', headline: 'Кто я и о чём со мной говорить' }
+    ],
+    study: [
+      { id: 'study_many', title: 'Много заявок с одинаковыми баллами', request: '«Чем этот абитуриент отличается?»', want: 'Живая история выбора, а не пересказ аттестата', headline: 'Почему я выбрал эту программу' },
+      { id: 'study_program', title: 'Непонятно, почему выбрана именно эта программа', request: '«Зачем ему именно эта программа?»', want: 'Конкретные курсы, лаборатории, преподаватели, формат обучения', headline: 'Что я хочу от программы и что дам ей' },
+      { id: 'study_nonprofile', title: 'Непрофильный опыт или смена направления', request: '«Есть ли потенциал?»', want: 'Доказательство интереса: проект, курс, волонтёрство, самостоятельная работа', headline: 'Мой путь к этой программе' },
+      { id: 'study_competition', title: 'Конкурс на места или стипендию', request: '«Почему именно он?»', want: 'Реалистичная цель и связь опыта с программой', headline: 'Моя цель и почему я готов к ней' },
+      { id: 'study_interview', title: 'Интервью или творческий конкурс', request: '«Как он говорит и думает?»', want: 'Естественный голос, структура, способность отвечать на уточнения', headline: 'Живая история выбора' },
+      { id: 'study_intl', title: 'Международная заявка', request: '«Понятна ли его коммуникация?»', want: 'Ясный язык и логика без канцелярита', headline: 'Кто я и зачем мне эта программа' },
+      { id: 'study_group', title: 'Хотят понять вклад в группу', request: '«Что он даст сокурсникам?»', want: 'Интересы, проекты, опыт, который полезен сокурсникам', headline: 'Что я принесу в группу' }
+    ],
+    love: [
+      { id: 'love_dating', title: 'Анкета в дейтинг-приложении', request: '«Безопасно ли и интересно ли продолжать?»', want: 'Живой человек: интересы, тон, границы, отсутствие «продажи»', headline: '30 секунд: кто я и зачем со мной говорить' },
+      { id: 'love_circle', title: 'Общий круг или мероприятие', request: '«Кто это и есть ли общее?»', want: 'Имя, одна запоминающаяся деталь, вопрос к собеседнику', headline: 'Кто я и что нас может объединить' },
+      { id: 'love_after', title: 'После первого контакта', request: '«Продолжать ли общение?»', want: 'Искренность, лёгкость, отсутствие давления', headline: 'Продолжим знакомство?' },
+      { id: 'love_relations', title: 'Ищет отношения, а не резюме', request: '«Это живой человек или самопродажа?»', want: 'Интересы, ценности, чувство юмора, готовность слушать', headline: 'Я не резюме — я человек' },
+      { id: 'love_friends', title: 'Знакомство через друзей', request: '«Почему друзья свели нас?»', want: 'Естественная история, а не самопохвала', headline: 'Почему друзья решили нас познакомить' }
+    ],
+    card: [
+      { id: 'card_event', title: 'Мероприятие / конференция', request: '«Кто передо мной и чем полезен?»', want: 'Имя, роль, сфера, повод для контакта', headline: 'Кто я и чем могу быть полезен' },
+      { id: 'card_referral', title: 'Вас рекомендовали', request: '«Почему мне стоит уделить время?»', want: 'Кто вы, чем занимаетесь, почему вам стоит уделить время', headline: 'Рекомендация: кто я и чем полезен' },
+      { id: 'card_partner', title: 'Ищет партнёра или эксперта', request: '«Компетентен ли он?»', want: 'Конкретная специализация и пример опыта', headline: 'Специализация и пример опыта' },
+      { id: 'card_after', title: 'После первого знакомства', request: '«Кто это был?»', want: 'Короткая формула «имя + роль + чем могу быть полезен»', headline: 'Имя + роль + польза' },
+      { id: 'card_before', title: 'Перед встречей', request: '«С кем я буду говорить?»', want: 'Ясное позиционирование без «продажи»', headline: 'Позиционирование без продажи' }
+    ]
   };
 
   // ===== 1. ТЕМА =====
@@ -652,6 +740,10 @@
   const state = {
     step: 1,
     goal: null,
+    scenario: null,
+    scenarioObj: null,
+    customScenario: '',
+    headline: '',
     achievement: '',
     trait: '',
     why: '',
@@ -661,6 +753,10 @@
     mood: null,
     voice: null,
     gender: null,
+    cta: null,
+    email: '',
+    emailValid: false,
+    emailTouched: false,
     name: ''
   };
   const TOTAL = 5;
@@ -675,13 +771,16 @@
   const shareMenuDesktop = document.getElementById('shareMenuDesktop');
   const linksInput = document.getElementById('links');
   const linksError = document.getElementById('linksError');
+  const emailInput = document.getElementById('email');
+  const emailError = document.getElementById('emailError');
 
-  const AI_STEP_MESSAGES = {
-    1: 'ИИ подбирает стиль под вашу цель...',
-    2: 'ИИ упаковывает ваши сильные стороны...',
-    3: 'ИИ анализирует файлы и портфолио...',
-    4: 'ИИ настраивает атмосферу и озвучку...'
-  };
+  const scenarioField = document.getElementById('scenarioField');
+  const scenarioChips = document.getElementById('scenarioChips');
+  const scenarioDetail = document.getElementById('scenarioDetail');
+  const customScenarioInput = document.getElementById('customScenario');
+  const headlineInput = document.getElementById('headline');
+  const step2Title = document.getElementById('step2Title');
+  const step2Subtitle = document.getElementById('step2Subtitle');
 
   // ===== 3. ВАЛИДАЦИЯ ССЫЛОК =====
   const URL_REGEX = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([\/?#].*)?$/i;
@@ -712,11 +811,76 @@
     linksError.classList.toggle('show', hasError);
   }
 
-  // ===== 4. НАВИГАЦИЯ И ВАЛИДАЦИЯ =====
+  // ===== 4. ВАЛИДАЦИЯ EMAIL =====
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function setEmailError(hasError, message) {
+    state.emailValid = !hasError;
+    emailInput.classList.toggle('invalid', hasError);
+    emailError.textContent = message;
+    emailError.classList.toggle('show', hasError);
+  }
+
+  // ===== 5. СЦЕНАРИИ =====
+  function renderScenarios(goal) {
+    const list = SCENARIOS[goal] || [];
+    scenarioChips.innerHTML = list.map(s =>
+      `<span class="chip" data-scenario="${s.id}">${escapeHtml(s.title)}</span>`
+    ).join('');
+
+    scenarioField.style.display = 'block';
+    customScenarioInput.value = '';
+    state.customScenario = '';
+
+    scenarioChips.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => selectScenario(chip.dataset.scenario));
+    });
+
+    if (list.length) selectScenario(list[0].id);
+    else {
+      state.scenario = null;
+      state.scenarioObj = null;
+      scenarioDetail.style.display = 'none';
+      scenarioDetail.innerHTML = '';
+    }
+  }
+
+  function selectScenario(id) {
+    const list = SCENARIOS[state.goal] || [];
+    const obj = list.find(s => s.id === id);
+    if (!obj) return;
+
+    customScenarioInput.value = '';
+    state.customScenario = '';
+    state.scenario = obj.id;
+    state.scenarioObj = obj;
+
+    scenarioChips.querySelectorAll('.chip').forEach(chip => {
+      chip.classList.toggle('selected', chip.dataset.scenario === id);
+    });
+
+    scenarioDetail.style.display = 'block';
+    scenarioDetail.innerHTML =
+      `<b>Запрос принимающей стороны:</b> ${escapeHtml(obj.request)}<br>` +
+      `<b>Что она хочет увидеть:</b> ${escapeHtml(obj.want)}`;
+
+    state.headline = obj.headline;
+    headlineInput.value = obj.headline;
+
+    updateHints();
+    updateStepTexts();
+    validateStep();
+    updateDesktopPreview();
+  }
+
+  // ===== 6. НАВИГАЦИЯ И ВАЛИДАЦИЯ =====
   function updateUI() {
     document.querySelectorAll('.screen').forEach(s => {
       s.classList.toggle('active', Number(s.dataset.step) === state.step);
     });
+
+    const progressFill = document.getElementById('stepProgressFill');
+    if (progressFill) progressFill.style.width = (state.step / TOTAL) * 100 + '%';
 
     const isFirst = state.step === 1;
     const isLast = state.step === TOTAL;
@@ -745,15 +909,17 @@
     closeShareMenus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     updateDesktopPreview();
+    updateStepTexts();
   }
 
   function validateStep() {
     let ok = false;
     switch (state.step) {
-      case 1: ok = !!state.goal; break;
-      case 2: ok = state.achievement.trim() && state.trait.trim() && state.why.trim(); break;
+      case 1: ok = !!state.goal && !!state.scenario; break;
+      case 2: ok = state.headline.trim() && state.achievement.trim() && state.trait.trim() && state.why.trim(); break;
       case 3: ok = state.linksValid; break;
-      case 4: ok = !!state.mood && !!state.voice && !!state.gender && state.name.trim(); break;
+      case 4: ok = !!state.mood && !!state.voice && !!state.gender && !!state.cta &&
+                    state.emailValid && state.email.trim() && state.name.trim(); break;
       default: ok = true;
     }
     nextBtnMobile.disabled = !ok;
@@ -768,12 +934,22 @@
   function prevStep() { if (state.step > 1) { state.step--; updateUI(); } }
 
   function resetApp() {
-    Object.assign(state, { step: 1, goal: null, achievement: '', trait: '', why: '',
-      files: [], links: '', linksValid: true, mood: null, voice: null, gender: null, name: '' });
+    Object.assign(state, { step: 1, goal: null, scenario: null, scenarioObj: null,
+      customScenario: '', headline: '', achievement: '', trait: '', why: '',
+      files: [], links: '', linksValid: true, mood: null, voice: null,
+      gender: null, cta: null, email: '', emailValid: false, emailTouched: false, name: '' });
     document.querySelectorAll('.option.selected, .chip.selected').forEach(e => e.classList.remove('selected'));
-    ['achievement','trait','why','links','name'].forEach(id => document.getElementById(id).value = '');
+    ['achievement','trait','why','links','name','headline','customScenario','email'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
     document.getElementById('fileList').innerHTML = '';
     setLinksError(false, '');
+    setEmailError(false, '');
+    scenarioField.style.display = 'none';
+    scenarioChips.innerHTML = '';
+    scenarioDetail.style.display = 'none';
+    scenarioDetail.innerHTML = '';
     updateUI();
   }
 
@@ -806,31 +982,98 @@
     }
   });
 
-  // ===== 5. ШАГ 1: ЦЕЛЬ =====
+  // ===== 7. ШАГ 1: ЦЕЛЬ =====
   document.querySelectorAll('#goalOptions .option').forEach(opt => {
     opt.addEventListener('click', () => {
       document.querySelectorAll('#goalOptions .option').forEach(o => o.classList.remove('selected'));
       opt.classList.add('selected');
       state.goal = opt.dataset.goal;
+      renderScenarios(state.goal);
       updateHints();
+      updateStepTexts();
       validateStep();
       updateDesktopPreview();
     });
   });
 
-  // ===== 6. ШАГ 2: ПОДСКАЗКИ =====
+  // Свой вариант сценария
+  customScenarioInput.addEventListener('input', e => {
+    const val = e.target.value;
+    state.customScenario = val;
+    const trimmed = val.trim();
+
+    if (!trimmed) {
+      state.scenario = null;
+      state.scenarioObj = null;
+      scenarioChips.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      scenarioDetail.style.display = 'none';
+      scenarioDetail.innerHTML = '';
+      updateHints();
+      updateStepTexts();
+      validateStep();
+      updateDesktopPreview();
+      return;
+    }
+
+    scenarioChips.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    state.scenario = 'custom';
+    state.scenarioObj = {
+      id: 'custom',
+      title: trimmed,
+      request: `«${trimmed}»`,
+      want: 'конкретный ответ и доказательства',
+      headline: trimmed
+    };
+    state.headline = trimmed;
+    headlineInput.value = trimmed;
+
+    scenarioDetail.style.display = 'block';
+    scenarioDetail.innerHTML =
+      `<b>Ваш запрос:</b> ${escapeHtml(trimmed)}<br>` +
+      `<b>Что хочет увидеть принимающая сторона:</b> конкретный ответ и доказательства`;
+
+    updateHints();
+    updateStepTexts();
+    validateStep();
+    updateDesktopPreview();
+  });
+
+  // ===== 8. ПОДСКАЗКИ ПОД СЦЕНАРИЙ =====
   const hints = {
     work: { achievement: 'Например: «Сэкономил 200 000 ₽»', trait: 'В 3 словах: «Спокоен под давлением»', why: 'Чем вы полезны команде' },
     study: { achievement: 'Например: «Призёр олимпиады»', trait: 'В 3 словах: «Люблю исследовать»', why: 'Почему вам стоит дать грант' },
     love: { achievement: 'Например: «Съездил в 10 стран»', trait: 'В 3 словах: «Верный и смешной»', why: 'Какая вы в отношениях' },
     card: { achievement: 'Ваш главный факт о себе', trait: 'Три слова-визитки', why: 'Что вы несёте миру' }
   };
+
   function updateHints() {
     const h = hints[state.goal];
     if (!h) return;
+
     document.getElementById('hintAchievement').textContent = h.achievement;
     document.getElementById('hintTrait').textContent = h.trait;
     document.getElementById('hintWhy').textContent = h.why;
+
+    if (state.scenarioObj) {
+      document.getElementById('hintHeadline').textContent =
+        `Ответьте на запрос ${state.scenarioObj.request}`;
+      document.getElementById('hintAchievement').textContent =
+        `Доказательство: ${state.scenarioObj.want}`;
+      document.getElementById('hintTrait').textContent =
+        'Черта, которая помогает закрыть этот запрос';
+      document.getElementById('hintWhy').textContent =
+        'Одно предложение — почему вам можно доверить этот запрос';
+    }
+  }
+
+  function updateStepTexts() {
+    if (state.scenarioObj) {
+      step2Title.textContent = `Ответ на запрос: ${state.scenarioObj.request}`;
+      step2Subtitle.textContent = `Что хочет увидеть принимающая сторона: ${state.scenarioObj.want}`;
+    } else {
+      step2Title.textContent = 'Твои три козыря';
+      step2Subtitle.textContent = 'Коротко и по делу — развернём это в красивую историю.';
+    }
   }
 
   ['achievement','trait','why'].forEach(id => {
@@ -841,7 +1084,13 @@
     });
   });
 
-  // ===== 7. ШАГ 3: ФАЙЛЫ И ССЫЛКИ =====
+  headlineInput.addEventListener('input', e => {
+    state.headline = e.target.value;
+    validateStep();
+    updateDesktopPreview();
+  });
+
+  // ===== 9. ШАГ 3: ФАЙЛЫ И ССЫЛКИ =====
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
   dropzone.addEventListener('click', () => fileInput.click());
@@ -872,7 +1121,7 @@
     validateStep();
   });
 
-  // ===== 8. ШАГ 4: ЧИПСЫ =====
+  // ===== 10. ШАГ 4: ЧИПСЫ =====
   function setupChips(containerId, key, callback) {
     document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
       chip.addEventListener('click', () => {
@@ -886,9 +1135,26 @@
   }
   setupChips('moodChips', 'mood');
   setupChips('voiceChips', 'voice');
+  setupChips('ctaChips', 'cta', () => updateDesktopPreview());
   setupChips('genderChips', 'gender', () => {
     updatePreviewPhoto();
     updateDesktopPreview();
+  });
+
+  // Email
+  emailInput.addEventListener('input', e => {
+    state.email = e.target.value;
+    state.emailTouched = true;
+    const val = state.email.trim();
+
+    if (!val) {
+      setEmailError(true, 'Введите электронную почту');
+    } else if (!EMAIL_REGEX.test(val)) {
+      setEmailError(true, 'Некорректный формат email. Пример: name@example.com');
+    } else {
+      setEmailError(false, '');
+    }
+    validateStep();
   });
 
   document.getElementById('name').addEventListener('input', e => { 
@@ -897,7 +1163,7 @@
     updateDesktopPreview();
   });
 
-  // ===== 9. ФОТО ПО ПОЛУ =====
+  // ===== 11. ФОТО ПО ПОЛУ =====
   function updatePreviewPhoto() {
     let src = PHOTOS.female;
     if (state.gender === 'male') src = PHOTOS.male;
@@ -907,7 +1173,7 @@
     document.getElementById('previewImgMobile').src = src;
   }
 
-  // ===== 10. ПРЕВЬЮ =====
+  // ===== 12. ПРЕВЬЮ =====
   function updateDesktopPreview() {
     const isFinal = state.step === 5;
     const preview = document.getElementById('desktopPreview');
@@ -919,8 +1185,16 @@
     }
 
     const statusText = document.getElementById('aiStatusText');
-    if (AI_STEP_MESSAGES[state.step]) {
-      statusText.textContent = AI_STEP_MESSAGES[state.step];
+    if (state.step === 1) {
+      statusText.textContent = state.scenarioObj
+        ? `Изучаем запрос: ${state.scenarioObj.request}`
+        : 'Подбираем стиль под вашу цель...';
+    } else if (state.step === 2) {
+      statusText.textContent = 'Упаковываем ваши сильные стороны...';
+    } else if (state.step === 3) {
+      statusText.textContent = 'Анализируем файлы и портфолио...';
+    } else if (state.step === 4) {
+      statusText.textContent = 'Настраиваем атмосферу и озвучку...';
     }
 
     updatePreviewPhoto();
@@ -928,10 +1202,10 @@
     const roleMap = { work: 'Профессионал', study: 'Абитуриент', love: 'Интересная личность', card: 'Визитка' };
     
     const nameText = isFinal ? (state.name || 'Твоё имя') : 'Имя скрыто';
-    const roleText = state.goal ? roleMap[state.goal] : 'Выбери цель';
+    const roleText = state.headline || (state.goal ? roleMap[state.goal] : 'Выбери цель');
     
     document.getElementById('rpNameDesktop').textContent = nameText;
-    document.getElementById('rpRoleDesktop').textContent = isFinal && state.trait ? roleText + ' · ' + state.trait : roleText;
+    document.getElementById('rpRoleDesktop').textContent = roleText;
     
     const pill1 = document.getElementById('pill1');
     const pill2 = document.getElementById('pill2');
@@ -939,7 +1213,7 @@
     const pill1M = document.getElementById('pill1Mobile');
     const pill2M = document.getElementById('pill2Mobile');
 
-    let p1 = '✨ Style', p2 = '★ AI Vibe', p3 = '😊 Ready', bg1 = 'rgba(255,46,99,0.85)', bg2 = 'rgba(79,70,229,0.85)';
+    let p1 = '✨ Style', p2 = '★ Vibe', p3 = '😊 Ready', bg1 = 'rgba(255,46,99,0.85)', bg2 = 'rgba(79,70,229,0.85)';
 
     if (state.goal === 'work') {
       p1 = '💼 Expert'; p2 = '📈 Growth'; p3 = '⭐ Top Rated';
@@ -952,6 +1226,8 @@
       bg1 = 'rgba(6, 182, 212, 0.9)'; bg2 = 'rgba(79, 70, 229, 0.9)';
     }
 
+    if (isFinal && state.cta) p3 = `→ ${state.cta}`;
+
     pill1.textContent = p1; pill1.style.background = bg1;
     pill2.textContent = p2; pill2.style.background = bg2;
     pill3.textContent = p3;
@@ -960,7 +1236,7 @@
     if (pill2M) { pill2M.textContent = p2; pill2M.style.background = bg2; }
   }
 
-  // ===== 11. ГЕНЕРАЦИЯ =====
+  // ===== 13. ГЕНЕРАЦИЯ =====
   function generateStory() {
     nextBtnMobile.disabled = true;
     nextBtnDesktop.disabled = true;
@@ -974,7 +1250,8 @@
       
       updatePreviewPhoto();
       document.getElementById('rpNameMobile').textContent = state.name || 'Ваше имя';
-      document.getElementById('rpRoleMobile').textContent = roleMap[state.goal] + ' · ' + state.trait;
+      document.getElementById('rpRoleMobile').textContent =
+        state.headline || (roleMap[state.goal] + ' · ' + state.trait);
 
       state.step = 5;
       updateUI();
